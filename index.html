@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a0a00">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GOJU-RYU Plateau">
+  <meta name="description" content="Application de gestion de compétition GOJU-RYU Karaté Club Tremblay">
+  <link rel="manifest" href="manifest.json">
+  <title>GOJU-RYU Plateau – Karaté Club Tremblay</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --red: #c0392b;
+      --red-deep: #7b1a13;
+      --red-bright: #e74c3c;
+      --gold: #d4af37;
+      --gold-light: #f0d060;
+      --ink: #0d0704;
+      --paper: #1a0e08;
+      --paper-mid: #2a1a10;
+      --paper-light: #3a2518;
+      --ash: #8a7060;
+      --fog: #c8b8a8;
+      --white: #f5ede5;
+      --blue-tatami: #1a3a4a;
+      --blue-bright: #2196f3;
+      --green-win: #27ae60;
+      --font-jp: 'Noto Serif JP', serif;
+      --font-ui: 'Rajdhani', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--ink);
+      color: var(--white);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 16px;
+    }
+
+    /* BRUSHSTROKE BACKGROUND */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(192,57,43,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 90% 80%, rgba(192,57,43,0.06) 0%, transparent 60%),
+        linear-gradient(160deg, #120805 0%, #1a0d07 40%, #0f0603 100%);
+      z-index: -1;
+    }
+
+    /* ═══════════════════════════════════════════ HEADER */
+    header {
+      background: linear-gradient(180deg, #0d0503 0%, #1a0a05 100%);
+      border-bottom: 2px solid var(--red-deep);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    }
+
+    .header-logo {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-family: var(--font-jp);
+      font-size: 1.1rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+    .header-text p {
+      font-size: 0.7rem;
+      color: var(--ash);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-family: var(--font-ui);
+    }
+
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ═══════════════════════════════════════════ NAV TABS */
+    .nav-tabs {
+      display: flex;
+      background: #0f0603;
+      border-bottom: 1px solid rgba(192,57,43,0.3);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      flex: none;
+      padding: 10px 16px;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ash);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .nav-tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--red);
+    }
+    .nav-tab .badge {
+      display: inline-block;
+      background: var(--red);
+      color: white;
+      font-size: 0.6rem;
+      padding: 1px 5px;
+      border-radius: 10px;
+      margin-left: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* ═══════════════════════════════════════════ MAIN CONTENT */
+    .main { padding: 16px; max-width: 800px; margin: 0 auto; }
+
+    /* PAGE SECTIONS */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ═══════════════════════════════════════════ CARDS */
+    .card {
+      background: var(--paper-mid);
+      border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--red);
+    }
+
+    .card-title {
+      font-family: var(--font-jp);
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ═══════════════════════════════════════════ BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--red-bright); }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink);
+    }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline {
+      background: transparent;
+      color: var(--fog);
+      border: 1px solid rgba(200,184,168,0.3);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-danger {
+      background: #8b0000;
+      color: white;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.72rem; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    /* ═══════════════════════════════════════════ FORMS */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+    @media(max-width: 480px) {
+      .form-row, .form-row.triple { grid-template-columns: 1fr; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label {
+      font-size: 0.7rem;
+      color: var(--ash);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+    .form-group input, .form-group select {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(192,57,43,0.25);
+      border-radius: 4px;
+      color: var(--white);
+      padding: 8px 10px;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--gold);
+    }
+    .form-group select option { background: #1a0e08; }
+
+    /* ═══════════════════════════════════════════ TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 6px;
+      border: 1px solid rgba(192,57,43,0.2);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th {
+      background: rgba(192,57,43,0.15);
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { background: rgba(192,57,43,0.25); }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: var(--fog);
+    }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    tr.selected td { background: rgba(192,57,43,0.12); }
+
+    .belt-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* ═══════════════════════════════════════════ BRACKET / TABLEAU */
+    .bracket-wrap {
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+
+    .bracket {
+      display: flex;
+      gap: 0;
+      min-width: max-content;
+      align-items: center;
+    }
+
+    .bracket-round {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .round-header {
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      background: rgba(192,57,43,0.1);
+      border-bottom: 1px solid rgba(192,57,43,0.3);
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+
+    .bracket-matches {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      flex: 1;
+      padding: 4px 8px;
+    }
+
+    .match-cell {
+      display: flex;
+      flex-direction: column;
+      margin: 4px 0;
+      position: relative;
+    }
+
+    .match-player {
+      background: var(--paper-mid);
+      border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 3px;
+      padding: 6px 10px;
+      width: 160px;
+      font-size: 0.75rem;
+      color: var(--fog);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .match-player:hover { border-color: var(--gold); }
+    .match-player.winner {
+      background: rgba(39,174,96,0.2);
+      border-color: var(--green-win);
+      color: white;
+      font-weight: 700;
+    }
+    .match-player.loser {
+      opacity: 0.4;
+    }
+    .match-player.bye {
+      opacity: 0.3;
+      font-style: italic;
+      cursor: default;
+    }
+
+    .match-vs {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--red);
+      letter-spacing: 0.1em;
+      padding: 2px 0;
+    }
+
+    .match-number {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--ash);
+      position: absolute;
+      top: -10px;
+      left: 0;
+    }
+
+    .connector {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 20px;
+    }
+
+    /* ═══════════════════════════════════════════ TATAMI PANEL */
+    .tatami-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media(max-width: 480px) {
+      .tatami-grid { grid-template-columns: 1fr; }
+    }
+
+    .tatami-card {
+      background: var(--blue-tatami);
+      border: 2px solid rgba(33,150,243,0.3);
+      border-radius: 8px;
+      padding: 14px;
+      position: relative;
+    }
+    .tatami-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--blue-bright);
+      border-radius: 8px 0 0 8px;
+    }
+
+    .tatami-title {
+      font-family: var(--font-jp);
+      font-size: 0.9rem;
+      color: #90caf9;
+      margin-bottom: 10px;
+    }
+
+    .fight-display {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fighter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 4px;
+      padding: 8px;
+    }
+
+    .fighter-color {
+      width: 8px;
+      height: 36px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .fighter-info { flex: 1; }
+    .fighter-name { font-weight: 700; font-size: 0.85rem; color: white; }
+    .fighter-club { font-size: 0.7rem; color: var(--ash); }
+
+    .fighter-score {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .arbitres-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .arbitre-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.3);
+      color: var(--fog);
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+    .arbitre-btn.voted-red {
+      background: rgba(192,57,43,0.5);
+      border-color: var(--red);
+      color: white;
+    }
+    .arbitre-btn.voted-blue {
+      background: rgba(33,150,243,0.5);
+      border-color: var(--blue-bright);
+      color: white;
+    }
+    .arbitre-btn.voted-draw {
+      background: rgba(200,184,168,0.3);
+      border-color: var(--fog);
+      color: white;
+    }
+
+    .match-result-banner {
+      background: rgba(39,174,96,0.2);
+      border: 1px solid var(--green-win);
+      border-radius: 4px;
+      padding: 6px 10px;
+      margin-top: 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #6fcf97;
+      display: none;
+    }
+    .match-result-banner.visible { display: block; }
+
+    /* ═══════════════════════════════════════════ STATS / PALMARES */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0;
+    }
+    .podium-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .podium-name {
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-align: center;
+      color: white;
+      max-width: 80px;
+    }
+    .podium-club { font-size: 0.65rem; color: var(--ash); text-align: center; }
+    .podium-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-jp);
+      font-weight: 900;
+      border-radius: 4px 4px 0 0;
+    }
+    .podium-1 { width: 80px; height: 90px; background: linear-gradient(180deg, #d4af37, #a07820); font-size: 2rem; color: #fff; }
+    .podium-2 { width: 70px; height: 70px; background: linear-gradient(180deg, #9e9e9e, #616161); font-size: 1.6rem; color: #fff; }
+    .podium-3 { width: 70px; height: 55px; background: linear-gradient(180deg, #cd7f32, #7a4200); font-size: 1.4rem; color: #fff; }
+
+    /* ═══════════════════════════════════════════ MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--paper);
+      border: 1px solid rgba(192,57,43,0.4);
+      border-radius: 10px;
+      padding: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-title {
+      font-family: var(--font-jp);
+      color: var(--gold);
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(192,57,43,0.3);
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: transparent;
+      border: none;
+      color: var(--ash);
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* ═══════════════════════════════════════════ TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--paper-light);
+      border-left: 3px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: var(--white);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+      animation: slideUp 0.3s ease, fadeOut 0.3s 2.7s ease forwards;
+      white-space: nowrap;
+    }
+    .toast.error { border-left-color: var(--red); }
+    .toast.success { border-left-color: var(--green-win); }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+    /* ═══════════════════════════════════════════ MISC */
+    .section-label {
+      font-size: 0.65rem;
+      color: var(--ash);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .stat-box {
+      background: rgba(192,57,43,0.1);
+      border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .stat-label { font-size: 0.65rem; color: var(--ash); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--ash);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.85rem; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .filter-bar input, .filter-bar select {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(192,57,43,0.25);
+      border-radius: 4px;
+      color: var(--white);
+      padding: 6px 10px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      outline: none;
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .highlight { color: var(--gold); font-weight: 700; }
+
+    .checkbox-cell { width: 30px; }
+    .checkbox-cell input[type=checkbox] { cursor: pointer; accent-color: var(--red); }
+
+    .fight-history-item {
+      background: var(--paper-mid);
+      border: 1px solid rgba(192,57,43,0.15);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .fight-history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .fight-round-tag {
+      font-size: 0.65rem;
+      background: rgba(192,57,43,0.2);
+      color: var(--gold);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .fight-tatami-tag {
+      font-size: 0.65rem;
+      background: rgba(33,150,243,0.2);
+      color: #90caf9;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .fight-players {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .fight-winner { font-weight: 700; color: var(--green-win); }
+    .fight-loser { color: var(--ash); text-decoration: line-through; }
+    .fight-vs-sep { color: var(--red); font-weight: 700; font-size: 0.7rem; }
+
+    /* ═══════════════════════════════════════════ LOADING SCREEN */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: opacity 0.5s;
+    }
+    #splash.hidden { opacity: 0; pointer-events: none; }
+    #splash svg { width: 120px; height: 120px; margin-bottom: 20px; }
+    #splash h1 { font-family: var(--font-jp); color: var(--gold); font-size: 1.5rem; letter-spacing: 0.1em; }
+    #splash p { color: var(--ash); font-size: 0.75rem; margin-top: 6px; letter-spacing: 0.2em; text-transform: uppercase; }
+
+    .pulse-ring {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="60" cy="60" r="55" fill="none" stroke="#c0392b" stroke-width="2" class="pulse-ring"/>
+    <circle cx="60" cy="60" r="45" fill="#1a0a05"/>
+    <text x="60" y="70" font-family="Noto Serif JP, serif" font-size="32" fill="#d4af37" text-anchor="middle" font-weight="900">剛</text>
+    <text x="60" y="90" font-family="Noto Serif JP, serif" font-size="10" fill="#c0392b" text-anchor="middle" letter-spacing="2">GOJU-RYU</text>
+  </svg>
+  <h1>剛柔流 Plateau</h1>
+  <p>Karaté Club Tremblay en France</p>
+</div>
+
+<!-- HEADER -->
+<header>
+  <svg class="header-logo" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="22" fill="#1a0a05" stroke="#c0392b" stroke-width="1.5"/>
+    <text x="24" y="32" font-family="Noto Serif JP, serif" font-size="20" fill="#d4af37" text-anchor="middle" font-weight="900">剛</text>
+  </svg>
+  <div class="header-text">
+    <h1>剛柔流 Plateau</h1>
+    <p>Goju-Ryu · Tremblay en France</p>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline btn-sm" onclick="openModal('settingsModal')">⚙</button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showPage('joueurs')" id="tab-joueurs">
+    🥋 Joueurs <span class="badge" id="badge-joueurs">0</span>
+  </button>
+  <button class="nav-tab" onclick="showPage('tableaux')" id="tab-tableaux">
+    🏆 Tableau
+  </button>
+  <button class="nav-tab" onclick="showPage('tatamis')" id="tab-tatamis">
+    ⚔ Tatamis
+  </button>
+  <button class="nav-tab" onclick="showPage('historique')" id="tab-historique">
+    📋 Historique
+  </button>
+  <button class="nav-tab" onclick="showPage('palmares')" id="tab-palmares">
+    🥇 Palmarès
+  </button>
+</nav>
+
+<!-- ═══════════════════════════ PAGE: JOUEURS -->
+<div class="main">
+<div class="page active" id="page-joueurs">
+
+  <div class="card">
+    <div class="card-title">📥 Charger / Ajouter des joueurs</div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="genRandomPlayers()">🎲 Générer 16 joueurs</button>
+      <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">📁 Importer CSV/JSON</button>
+      <button class="btn btn-gold" onclick="openModal('addPlayerModal')">➕ Ajouter joueur</button>
+    </div>
+    <input type="file" id="fileInput" accept=".csv,.json" style="display:none" onchange="importFile(event)">
+    <div class="section-label">Format CSV attendu: Nom, Prénom, DateNaissance, Catégorie, Ceinture, Sexe, Club</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔍 Filtres & Tri</div>
+    <div class="filter-bar">
+      <input type="text" id="filterSearch" placeholder="Rechercher..." oninput="renderJoueursTable()">
+      <select id="filterCat" onchange="renderJoueursTable()">
+        <option value="">Toutes catégories</option>
+      </select>
+      <select id="filterClub" onchange="renderJoueursTable()">
+        <option value="">Tous clubs</option>
+      </select>
+      <select id="filterSexe" onchange="renderJoueursTable()">
+        <option value="">M/F</option>
+        <option value="M">Masculin</option>
+        <option value="F">Féminin</option>
+      </select>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-danger btn-sm" onclick="deleteSelected()">🗑 Supprimer sélection</button>
+      <button class="btn btn-outline btn-sm" onclick="selectAll()">☑ Tout sélectionner</button>
+      <button class="btn btn-outline btn-sm" onclick="clearFilters()">✕ Effacer filtres</button>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="joueurStats"></div>
+
+  <div class="table-wrap">
+    <table id="joueursTable">
+      <thead>
+        <tr>
+          <th class="checkbox-cell"><input type="checkbox" id="selectAllCb" onchange="toggleSelectAll(this)"></th>
+          <th onclick="sortTable('nom')">Nom ↕</th>
+          <th onclick="sortTable('prenom')">Prénom ↕</th>
+          <th onclick="sortTable('categorie')">Catégorie ↕</th>
+          <th onclick="sortTable('ceinture')">Ceinture ↕</th>
+          <th onclick="sortTable('sexe')">Sexe</th>
+          <th onclick="sortTable('club')">Club ↕</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="joueursTbody"></tbody>
+    </table>
+  </div>
+  <div id="joueursEmpty" class="empty-state" style="display:none">
+    <div class="icon">🥋</div>
+    <p>Aucun joueur enregistré.<br>Générez des joueurs ou importez un fichier.</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════ PAGE: TABLEAUX -->
+<div class="page" id="page-tableaux">
+  <div class="card">
+    <div class="card-title">🏆 Tableau des rencontres</div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="generateBracket()">🎯 Générer tableau</button>
+      <button class="btn btn-outline" onclick="resetBracket()">↺ Réinitialiser</button>
+    </div>
+    <div id="categorySelector" style="margin-bottom:8px;display:none">
+      <select id="catBracketSelect" class="form-group" style="background:rgba(0,0,0,0.4);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--white);padding:8px;font-family:var(--font-ui);font-size:0.85px;outline:none;width:100%" onchange="renderBracket()">
+      </select>
+    </div>
+  </div>
+  <div id="bracketContainer"></div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: TATAMIS -->
+<div class="page" id="page-tatamis">
+  <div class="card">
+    <div class="card-title">⚔ Gestion des Tatamis</div>
+    <div id="arbitresInfo" style="margin-bottom:12px;font-size:0.8rem;color:var(--fog)">
+      Arbitres: <span id="arbitresNames" class="highlight">–</span>
+      <button class="btn btn-outline btn-sm" style="margin-left:8px" onclick="openModal('arbitresModal')">Configurer</button>
+    </div>
+  </div>
+  <div class="tatami-grid" id="tatamisGrid"></div>
+  <div id="tatamisEmpty" class="empty-state" style="display:none">
+    <div class="icon">⚔</div>
+    <p>Générez d'abord le tableau des rencontres.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: HISTORIQUE -->
+<div class="page" id="page-historique">
+  <div class="card">
+    <div class="card-title">📋 Historique des combats</div>
+    <div class="filter-bar">
+      <select id="filterHistRound" onchange="renderHistorique()">
+        <option value="">Tous les tours</option>
+      </select>
+      <select id="filterHistCat" onchange="renderHistorique()">
+        <option value="">Toutes catégories</option>
+      </select>
+    </div>
+  </div>
+  <div id="historiqueList"></div>
+  <div id="historiqueEmpty" class="empty-state" style="display:none">
+    <div class="icon">📋</div>
+    <p>Aucun combat terminé pour l'instant.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAGE: PALMARES -->
+<div class="page" id="page-palmares">
+  <div class="card">
+    <div class="card-title">🥇 Palmarès de la compétition</div>
+    <select id="palCatSelect" style="background:rgba(0,0,0,0.4);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--white);padding:8px;font-family:var(--font-ui);width:100%;margin-bottom:12px;outline:none;" onchange="renderPalmares()">
+    </select>
+  </div>
+  <div id="palmaresContent"></div>
+</div>
+
+</div> <!-- /main -->
+
+<!-- ═══════════════════════════ MODALS -->
+
+<!-- Add/Edit Player Modal -->
+<div class="modal-overlay" id="addPlayerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addPlayerModal')">✕</button>
+    <div class="modal-title" id="playerModalTitle">➕ Ajouter un joueur</div>
+    <input type="hidden" id="editPlayerId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nom *</label>
+        <input type="text" id="pNom" placeholder="DUPONT">
+      </div>
+      <div class="form-group">
+        <label>Prénom *</label>
+        <input type="text" id="pPrenom" placeholder="Jean">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date de naissance</label>
+        <input type="date" id="pDob">
+      </div>
+      <div class="form-group">
+        <label>Sexe</label>
+        <select id="pSexe">
+          <option value="M">Masculin</option>
+          <option value="F">Féminin</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Catégorie *</label>
+        <select id="pCategorie">
+          <option>Poussin</option>
+          <option>Benjamin</option>
+          <option>Minime</option>
+          <option>Cadet</option>
+          <option>Junior</option>
+          <option selected>Senior</option>
+          <option>Vétéran</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ceinture</label>
+        <select id="pCeinture">
+          <option value="blanche">⚪ Blanche</option>
+          <option value="jaune">🟡 Jaune</option>
+          <option value="orange">🟠 Orange</option>
+          <option value="verte">🟢 Verte</option>
+          <option value="bleue">🔵 Bleue</option>
+          <option value="marron">🟤 Marron</option>
+          <option value="noire" selected>⚫ Noire</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Club *</label>
+      <input type="text" id="pClub" placeholder="Goju-Ryu Tremblay">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="savePlayer()">💾 Enregistrer</button>
+      <button class="btn btn-outline" onclick="closeModal('addPlayerModal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Arbitres Modal -->
+<div class="modal-overlay" id="arbitresModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('arbitresModal')">✕</button>
+    <div class="modal-title">👨‍⚖️ Arbitres de la compétition</div>
+    <p style="font-size:0.8rem;color:var(--ash);margin-bottom:14px">3 arbitres sont nommés pour toute la compétition</p>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Arbitre Central (Shushin)</label>
+      <input type="text" id="arb1" placeholder="Nom de l'arbitre central">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Juge 1 (Fukushin)</label>
+      <input type="text" id="arb2" placeholder="Nom du juge 1">
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Juge 2 (Fukushin)</label>
+      <input type="text" id="arb3" placeholder="Nom du juge 2">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Tatami 1 – Catégories</label>
+      <input type="text" id="tatami1cats" placeholder="ex: Senior, Junior">
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Tatami 2 – Catégories</label>
+      <input type="text" id="tatami2cats" placeholder="ex: Cadet, Minime">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="saveArbitres()">💾 Sauvegarder</button>
+      <button class="btn btn-outline" onclick="closeModal('arbitresModal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fight Result Modal -->
+<div class="modal-overlay" id="fightModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('fightModal')">✕</button>
+    <div class="modal-title">⚔ Résultat du combat</div>
+    <div id="fightModalContent"></div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    <div class="modal-title">⚙ Paramètres</div>
+    <div class="btn-group" style="flex-direction:column">
+      <button class="btn btn-outline" onclick="exportData()">📤 Exporter les données</button>
+      <button class="btn btn-outline" onclick="document.getElementById('importDataInput').click()">📥 Importer sauvegarde</button>
+      <button class="btn btn-danger" onclick="resetAll()">⚠ Réinitialiser tout</button>
+    </div>
+    <input type="file" id="importDataInput" accept=".json" style="display:none" onchange="importData(event)">
+    <p style="font-size:0.7rem;color:var(--ash);margin-top:12px">GOJU-RYU Plateau v1.0 · Karaté Club Tremblay en France</p>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
